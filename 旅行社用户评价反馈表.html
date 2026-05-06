@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>旅行社服务评价收集表</title>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #eef2f7;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 1rem;
+            padding-bottom: 3rem;
+        }
+        .form-card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.08);
+            padding: 1.6rem;
+        }
+        .title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e466e;
+            text-align: center;
+            margin-bottom: 0.3rem;
+        }
+        .sub {
+            text-align: center;
+            color: #5b6f8c;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+            margin-bottom: 1.2rem;
+        }
+        .greeting {
+            background: #f4f9fe;
+            padding: 0.9rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            line-height: 1.45;
+            color: #1f3b4c;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid #2c7da0;
+        }
+        .field-group {
+            margin-bottom: 1.3rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+        .field-label {
+            width: 105px;
+            font-weight: 600;
+            color: #1e3e5c;
+            padding-top: 0.5rem;
+            flex-shrink: 0;
+            font-size: 0.95rem;
+        }
+        .field-content {
+            flex: 1;
+            min-width: 180px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 20px;
+            border: 1px solid #cbdbe0;
+            background: #fff;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .satisfaction-group {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .satisfaction-group label {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: normal;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        hr {
+            margin: 1.2rem 0;
+            border: none;
+            border-top: 1px solid #e3eaf2;
+        }
+        .signature-area {
+            background: #fbfdff;
+            border-radius: 20px;
+            border: 1px solid #e2edf5;
+            padding: 1rem;
+        }
+        .canvas-wrapper {
+            background: white;
+            border-radius: 16px;
+            margin-top: 6px;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 14px;
+            cursor: crosshair;
+            touch-action: none;
+            border: 1px solid #cfdfed;
+        }
+        .btn-outline {
+            background: white;
+            border: 1px solid #8fa5c2;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: #1e6f5c;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 1.2rem;
+        }
+        .result-area {
+            margin-top: 2rem;
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 1rem;
+            border: 1px solid #e2edf5;
+            text-align: center;
+        }
+        .generated-img {
+            max-width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+            margin-bottom: 12px;
+        }
+        .share-hint {
+            font-size: 0.85rem;
+            color: #2c7da0;
+            background: #e9f3f9;
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 40px;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        .copy-btn {
+            background: #2c7da0;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-top: 12px;
+            cursor: pointer;
+            width: 100%;
+        }
+        .copy-btn:active { background: #1e5a73; }
+        .blocked-message {
+            text-align: center;
+            padding: 2rem;
+            background: #fff5f5;
+            border-radius: 24px;
+            color: #b91c1c;
+        }
+        .success-toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e6f5c;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        @media (max-width: 600px) {
+            .form-card { padding: 1.2rem; }
+            .field-label { width: 100%; margin-bottom: 4px; }
+            .field-content { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+    const STORAGE_KEY = 'travel_feedback_submitted';
+    function hasSubmittedBefore() {
+        if (localStorage.getItem(STORAGE_KEY) === 'true') return true;
+        if (sessionStorage.getItem(STORAGE_KEY) === 'true') return true;
+        return false;
+    }
+    function markAsSubmitted() {
+        localStorage.setItem(STORAGE_KEY, 'true');
+        sessionStorage.setItem(STORAGE_KEY, 'true');
+    }
+    function generateAntiFakeCode() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let code = '';
+        for (let i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+        return code + Date.now().toString().slice(-4);
+    }
+    function showToast(msg) {
+        let t = document.querySelector('.success-toast');
+        if (t) t.remove();
+        t = document.createElement('div');
+        t.className = 'success-toast';
+        t.innerText = msg;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+    }
+    async function copyImageToClipboard(imgDataUrl) {
+        try {
+            const res = await fetch(imgDataUrl);
+            const blob = await res.blob();
+            await navigator.clipboard.write([new ClipboardItem({ [blob.type]: blob })]);
+            return true;
+        } catch { return false; }
+    }
+    function renderForm() {
+        const app = document.getElementById('app');
+        app.innerHTML = `
+            <div class="form-card">
+                <div class="title">🏆 旅行社服务评价收集表</div>
+                <div class="sub">您的满意 · 我们的追求</div>
+                <div class="greeting">
+                    尊敬的贵宾您好：<br>
+                    欢迎您来到北京做客。为了保障您的合法权益，不断提高我司接待质量和服务水平，请您按实际情况填写。<br>
+                    您的宝贵意见将作为我们改进服务的依据，感谢您的支持！
+                </div>
+                <form id="feedbackForm">
+                    <div class="field-group"><div class="field-label">游客代表姓名</div><div class="field-content"><input type="text" id="visitorName" placeholder="请填写真实姓名"></div></div>
+                    <div class="field-group"><div class="field-label">同行人数</div><div class="field-content"><input type="text" id="companionCount" placeholder="例如：2人"></div></div>
+                    <div class="field-group"><div class="field-label">身份证号</div><div class="field-content"><input type="text" id="idNumber" placeholder="证件号码"></div></div>
+                    <div class="field-group"><div class="field-label">联系电话</div><div class="field-content"><input type="tel" id="phone" placeholder="手机或座机" inputmode="numeric"></div></div>
+                    <div class="field-group"><div class="field-label">司机服务</div><div class="field-content satisfaction-group"><label><input type="radio" name="driverSatisfaction" value="满意"> 满意</label><label><input type="radio" name="driverSatisfaction" value="一般"> 一般</label><label><input type="radio" name="driverSatisfaction" value="不满意"> 不满意</label></div></div>
+                    <div class="field-group"><div class="field-label">行程安排</div><div class="field-content satisfaction-group"><label><input type="radio" name="itinerarySatisfaction" value="满意"> 满意</label><label><input type="radio" name="itinerarySatisfaction" value="一般"> 一般</label><label><input type="radio" name="itinerarySatisfaction" value="不满意"> 不满意</label></div></div>
+                    <div class="field-group"><div class="field-label">导游服务</div><div class="field-content satisfaction-group"><label><input type="radio" name="guideSatisfaction" value="满意"> 满意</label><label><input type="radio" name="guideSatisfaction" value="一般"> 一般</label><label><input type="radio" name="guideSatisfaction" value="不满意"> 不满意</label></div></div>
+                    <div class="field-group"><div class="field-label">具体意见及建议</div><div class="field-content"><textarea rows="3" id="suggestions" placeholder="请留下您的宝贵意见……"></textarea></div></div>
+                    <hr>
+                    <div class="field-group"><div class="field-label">电子签名</div><div class="field-content signature-area"><div style="font-size:0.8rem; margin-bottom:6px;">✍️ 请手写签名（必填）</div><div class="canvas-wrapper"><canvas id="signatureCanvas" width="600" height="150" style="width:100%; height:auto;"></canvas></div><div class="sign-buttons"><button type="button" class="btn-outline" id="clearCanvasBtn">清除重签</button></div></div></div>
+                    <div class="field-group"><div class="field-label">年月日</div><div class="field-content"><input type="date" id="feedbackDate" style="max-width:220px;"></div></div>
+                    <button type="button" class="btn-primary" id="generateImageBtn">📸 生成评价图片并复制</button>
+                </form>
+            </div>
+            <div id="resultArea" class="result-area" style="display: none;"></div>
+        `;
+        initSignatureCanvas();
+        const today = new Date();
+        document.getElementById('feedbackDate').value = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+        document.getElementById('generateImageBtn').addEventListener('click', handleGenerate);
+    }
+    function showBlockedPage() {
+        document.getElementById('app').innerHTML = `<div class="form-card"><div class="blocked-message"><div style="font-size:3rem;">⚠️</div><div style="font-size:1.2rem; font-weight:bold; margin:1rem 0;">您已经提交过评价</div><div>每个设备/浏览器仅限提交一次</div></div></div>`;
+    }
+    async function handleGenerate() {
+        if (hasSubmittedBefore()) { alert('您已经提交过评价'); showBlockedPage(); return; }
+        const name = document.getElementById('visitorName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        if (!name) { alert('请填写游客代表姓名'); return; }
+        if (!phone) { alert('请填写联系电话'); return; }
+        if (isCanvasBlank()) { alert('请先手写签名'); return; }
+        const antiCode = generateAntiFakeCode();
+        const submitTime = new Date().toLocaleString('zh-CN');
+        const data = collectFormData();
+        const html = buildSummaryCard(data, antiCode, submitTime);
+        const temp = document.createElement('div');
+        temp.style.position = 'absolute'; temp.style.top = '-9999px'; temp.style.width = '600px'; temp.style.background = '#eef2f7'; temp.style.padding = '20px';
+        temp.innerHTML = html;
+        document.body.appendChild(temp);
+        try {
+            const canvas = await html2canvas(temp, { scale: 2, backgroundColor: '#f0f4f9' });
+            const imgData = canvas.toDataURL('image/png');
+            markAsSubmitted();
+            const resultDiv = document.getElementById('resultArea');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `<img src="${imgData}" class="generated-img"><button class="copy-btn" id="copyBtn">📋 一键复制图片</button><div class="share-hint">💡 复制后去微信聊天窗口 → 长按输入框 → 粘贴 → 发送</div>`;
+            document.getElementById('copyBtn').addEventListener('click', async () => {
+                const ok = await copyImageToClipboard(imgData);
+                showToast(ok ? '✅ 图片已复制！去微信粘贴' : '⚠️ 请长按图片保存后发送');
+            });
+            resultDiv.scrollIntoView({ behavior: 'smooth' });
+        } finally { document.body.removeChild(temp); }
+    }
+    function collectFormData() {
+        let d='', i='', g='';
+        document.querySelectorAll('input[name="driverSatisfaction"]').forEach(r=>{if(r.checked) d=r.value;});
+        document.querySelectorAll('input[name="itinerarySatisfaction"]').forEach(r=>{if(r.checked) i=r.value;});
+        document.querySelectorAll('input[name="guideSatisfaction"]').forEach(r=>{if(r.checked) g=r.value;});
+        return {
+            name: document.getElementById('visitorName').value.trim()||'未填写',
+            companion: document.getElementById('companionCount').value.trim()||'未填写',
+            id: document.getElementById('idNumber').value.trim()||'未填写',
+            phone: document.getElementById('phone').value.trim()||'未填写',
+            driver: d||'未评价', itinerary: i||'未评价', guide: g||'未评价',
+            suggestion: document.getElementById('suggestions').value.trim()||'无',
+            date: document.getElementById('feedbackDate').value,
+            signature: canvas.toDataURL('image/png')
+        };
+    }
+    function buildSummaryCard(d, code, time) {
+        let fmtDate = d.date;
+        if (fmtDate) { let p=fmtDate.split('-'); fmtDate=`${p[0]}年${p[1]}月${p[2]}日`; } else fmtDate='未填写';
+        return `<div style="background:white; font-family:system-ui; max-width:600px; margin:0 auto; padding:1.8rem; border-radius:32px; box-shadow:0 10px 25px rgba(0,0,0,0.1);">
+            <div style="text-align:center; border-bottom:2px solid #2c7da0; padding-bottom:12px; margin-bottom:20px;"><div style="font-size:1.8rem; font-weight:bold; color:#1e466e;">旅行社服务评价收集表</div><div style="font-size:0.8rem; color:#5e7b9c;">游客评价回执 · 防伪验证</div></div>
+            <div><strong>游客代表姓名：</strong> ${escapeHtml(d.name)}</div>
+            <div style="margin-top:12px;"><strong>同行人数：</strong> ${escapeHtml(d.companion)}</div>
+            <div style="margin-top:12px;"><strong>联系电话：</strong> ${escapeHtml(d.phone)}</div>
+            <div style="margin-top:12px;"><strong>司机服务：</strong> ${escapeHtml(d.driver)}</div>
+            <div style="margin-top:6px;"><strong>行程安排：</strong> ${escapeHtml(d.itinerary)}</div>
+            <div style="margin-top:6px;"><strong>导游服务：</strong> ${escapeHtml(d.guide)}</div>
+            <div style="margin-top:12px;"><strong>具体意见及建议：</strong><br>${escapeHtml(d.suggestion)}</div>
+            <div style="margin-top:16px; border-top:1px solid #e2eaf1; padding-top:14px;"><div><strong>客户签名确认：</strong></div><div style="background:#fff; border-radius:16px; padding:8px; display:inline-block; margin-top:5px;"><img src="${d.signature}" style="max-width:200px; max-height:80px; border-radius:12px; border:1px solid #d9e2ef;"></div></div>
+            <div style="margin-top:16px;"><strong>填表日期：</strong> ${fmtDate}</div>
+            <div style="margin-top:20px; background:#f0f4fa; padding:10px; border-radius:16px; text-align:center;"><div><strong>🔐 防伪码：${code}</strong></div><div style="font-size:0.7rem; color:#666;">提交时间：${time}</div><div style="font-size:0.65rem; color:#2c7da0;">唯一设备标识</div></div>
+            <div style="margin-top:16px; text-align:center; font-size:0.65rem; color:#8ea3bd;">北京接待社 · 质量监督专用</div>
+        </div>`;
+    }
+    let canvas, ctx, drawing=false;
+    function initSignatureCanvas() {
+        canvas = document.getElementById('signatureCanvas');
+        if(!canvas) return;
+        ctx = canvas.getContext('2d');
+        canvas.width = 600;
+        canvas.height = 150;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.strokeStyle = '#1e466e';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+        function getCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const sx = canvas.width/rect.width, sy = canvas.height/rect.height;
+            let cx, cy;
+            if(e.touches) { cx = e.touches[0].clientX; cy = e.touches[0].clientY; }
+            else { cx = e.clientX; cy = e.clientY; }
+            let x = (cx - rect.left)*sx, y = (cy - rect.top)*sy;
+            x = Math.min(Math.max(0,x), canvas.width);
+            y = Math.min(Math.max(0,y), canvas.height);
+            return {x,y};
+        }
+        function start(e) { drawing=true; const {x,y}=getCoords(e); ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y); ctx.stroke(); e.preventDefault(); }
+        function draw(e) { if(!drawing) return; const {x,y}=getCoords(e); ctx.lineTo(x,y); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x,y); e.preventDefault(); }
+        function end() { drawing=false; ctx.beginPath(); }
+        canvas.addEventListener('mousedown',start);
+        canvas.addEventListener('mousemove',draw);
+        canvas.addEventListener('mouseup',end);
+        canvas.addEventListener('mouseleave',end);
+        canvas.addEventListener('touchstart',start);
+        canvas.addEventListener('touchmove',draw);
+        canvas.addEventListener('touchend',end);
+        document.getElementById('clearCanvasBtn')?.addEventListener('click',()=>{ ctx.clearRect(0,0,canvas.width,canvas.height); ctx.fillStyle='#FFFFFF'; ctx.fillRect(0,0,canvas.width,canvas.height); });
+    }
+    function isCanvasBlank() {
+        if(!ctx) return true;
+        const data = ctx.getImageData(0,0,canvas.width,canvas.height);
+        for(let i=0;i<data.data.length;i+=4) if(data.data[i]!==255 || data.data[i+1]!==255 || data.data[i+2]!==255) return false;
+        return true;
+    }
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m])); }
+    if(hasSubmittedBefore()) showBlockedPage();
+    else renderForm();
+</script>
+</body>
+</html>
